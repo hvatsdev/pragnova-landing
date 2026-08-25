@@ -89,6 +89,7 @@
   .annot .rule { display: inline-block; width: 84px; height: 1px; background: rgba(237,226,200,0.5); margin-bottom: 6px; }
   .cta {
     pointer-events: auto;
+    text-decoration: none;
     display: inline-flex; align-items: center; gap: 14px;
     margin-top: 40px; padding: 18px 30px;
     border: 1px solid #C9793F; color: #EDD9B8;
@@ -875,13 +876,13 @@ function buildBeats(){
     if (b.kicker) inner += '<div class="kicker">' + b.kicker + '</div>';
     if (b.h) inner += '<h2>' + b.h + '</h2>';
     if (b.sub) inner += '<div class="sub">' + b.sub + '</div>';
-    if (b.cta) inner += '<button class="cta" id="cta">SEE YOUR SKY<span>→</span></button>' +
+    if (b.cta) inner += '<a class="cta" id="cta" href="https://wa.me/15554498935?text=' +
+                        encodeURIComponent('Namaste Pragnova! Show me my sky. (via pragnova.app)') +
+                        '" target="_blank" rel="noopener">SEE YOUR SKY ON WHATSAPP<span>→</span></a>' +
                         '<div class="sub">THIS SKY WAS A SPECIMEN. YOURS IS COMPUTED LIVE — TO THE SECOND.</div>';
     d.innerHTML = inner;
     document.body.appendChild(d);
   }
-  const cta = document.getElementById('cta');
-  if (cta) cta.addEventListener('click', e => e.preventDefault());
 }
 
 function beatAlpha(w, p){
@@ -1004,7 +1005,11 @@ function main(gl, stoneImg, plasterImg, atlasCanvas){
     const rollT = Math.max(-0.14, Math.min(0.14, -lat*0.4)) * spaceS * (reduced ? 0 : 1);
     S.roll += (rollT - S.roll) * Math.min(1, dt*1.4);
 
-    for (const b of beatEls) b.node.style.opacity = beatAlpha(b.w, P);
+    for (const b of beatEls){
+      const a = beatAlpha(b.w, P);
+      b.node.style.opacity = a;
+      if (b.cta) b.node.style.visibility = a > 0.05 ? 'visible' : 'hidden';
+    }
     hint.style.opacity = P < 0.012 ? 1 : 0;
     annot.style.opacity = P < 0.030 ? 1 : 0;
     tickEl.style.top = (P * 100).toFixed(2) + '%';
