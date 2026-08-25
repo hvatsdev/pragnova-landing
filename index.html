@@ -109,6 +109,20 @@
     letter-spacing: 0.5em; font-size: 15px; color: #D98E52;
     opacity: 1; transition: opacity 0.9s ease; pointer-events: none;
   }
+  .waCta {
+    right: 42px; bottom: 26px;
+    pointer-events: auto;
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 14px 22px;
+    border: 1px solid #C9793F; color: #EDD9B8;
+    font-family: 'IBM Plex Mono', Menlo, monospace;
+    font-size: 11px; letter-spacing: 0.24em;
+    background: rgba(12, 31, 27, 0.55);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    text-decoration: none;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  .waCta:hover { background: #C9793F; color: #12201B; }
   .rail {
     right: 28px; top: 50%; transform: translateY(-50%);
     height: 38vh; width: 1px; background: rgba(237, 226, 200, 0.22);
@@ -136,10 +150,12 @@
   }
   @media (max-width: 720px) {
     .top { padding: 20px 24px 0; }
-    .beat { padding: 0 24px 14vh; justify-content: flex-end; }
+    .beat { padding: 0 24px 24vh; justify-content: flex-end; }
     #hero h1 { font-size: clamp(42px, 12.5vw, 64px); letter-spacing: 0.08em; }
     #hero .tag { letter-spacing: 0.22em; }
-    .annot { right: 24px; }
+    .annot { display: none; }
+    .waCta { left: 16px; right: 16px; bottom: 16px; justify-content: center; }
+    .hint { bottom: 86px; }
     .rail { display: none; }
     footer { padding: 28px 24px; }
   }
@@ -172,6 +188,7 @@
 <div class="ui hint" id="hint">SCROLL — RAISE THE SUN<span class="bar"></span></div>
 <div class="ui annot" id="annot"><span class="rule"></span><br>SAMRAT YANTRA · THE SUPREME INSTRUMENT<br>±2 SECONDS</div>
 <div class="ui rail" aria-hidden="true"><div class="tick" id="tick"></div></div>
+<a class="ui waCta" href="https://wa.me/15554498935?text=Namaste%20Pragnova!%20Show%20me%20my%20sky.%20(via%20pragnova.app)" target="_blank" rel="noopener">SEE YOUR SKY ON WHATSAPP<span>→</span></a>
 <div id="boot">PRAGNOVA</div>
 
 <footer>
@@ -865,7 +882,7 @@ GEMS.forEach((g, i) => {
   const W = (CH_G1 - CH_G0)/8, s0 = CH_G0 + i*W;
   BEATS.push({ id: 'bg' + i, w: [s0 + W*0.16, s0 + W*0.32, s0 + W*0.64, s0 + W*0.84], kicker: g.n + ' · ' + g.b, h: g.line, sub: g.sub });
 });
-BEATS.push({ id: 'bfin', w: [0.952, 0.968, 10, 10], kicker: 'PRAGNOVA', h: 'Nine grahas. One sky. Your moment in it.', cta: true });
+BEATS.push({ id: 'bfin', w: [0.952, 0.968, 10, 10], kicker: 'PRAGNOVA', h: 'Nine grahas. One sky. Your moment in it.', sub: 'THIS SKY WAS A SPECIMEN. YOURS IS COMPUTED LIVE — TO THE SECOND.' });
 
 function buildBeats(){
   for (const b of BEATS){
@@ -876,10 +893,6 @@ function buildBeats(){
     if (b.kicker) inner += '<div class="kicker">' + b.kicker + '</div>';
     if (b.h) inner += '<h2>' + b.h + '</h2>';
     if (b.sub) inner += '<div class="sub">' + b.sub + '</div>';
-    if (b.cta) inner += '<a class="cta" id="cta" href="https://wa.me/15554498935?text=' +
-                        encodeURIComponent('Namaste Pragnova! Show me my sky. (via pragnova.app)') +
-                        '" target="_blank" rel="noopener">SEE YOUR SKY ON WHATSAPP<span>→</span></a>' +
-                        '<div class="sub">THIS SKY WAS A SPECIMEN. YOURS IS COMPUTED LIVE — TO THE SECOND.</div>';
     d.innerHTML = inner;
     document.body.appendChild(d);
   }
@@ -1005,11 +1018,7 @@ function main(gl, stoneImg, plasterImg, atlasCanvas){
     const rollT = Math.max(-0.14, Math.min(0.14, -lat*0.4)) * spaceS * (reduced ? 0 : 1);
     S.roll += (rollT - S.roll) * Math.min(1, dt*1.4);
 
-    for (const b of beatEls){
-      const a = beatAlpha(b.w, P);
-      b.node.style.opacity = a;
-      if (b.cta) b.node.style.visibility = a > 0.05 ? 'visible' : 'hidden';
-    }
+    for (const b of beatEls) b.node.style.opacity = beatAlpha(b.w, P);
     hint.style.opacity = P < 0.012 ? 1 : 0;
     annot.style.opacity = P < 0.030 ? 1 : 0;
     tickEl.style.top = (P * 100).toFixed(2) + '%';
